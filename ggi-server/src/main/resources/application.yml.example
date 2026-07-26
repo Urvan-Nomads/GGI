@@ -1,0 +1,11 @@
+# 값은 환경 변수로 주입합니다. 실제 자격 증명을 이 파일에 기록하지 마세요.
+server:
+  port: 8080
+
+tourapi:
+  service-key: ${TOURAPI_SERVICE_KEY}
+
+naver:
+  map:
+    client-id: ${NAVER_MAP_CLIENT_ID}
+    client-secret: ${NAVER_MAP_CLIENT_SECRET}

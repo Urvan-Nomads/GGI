@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# NetBeans
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Local configuration and logs
+# application.yml은 환경 변수 참조만 포함하는 공용 설정으로 추적합니다.
+# 실제 자격 증명은 아래의 로컬 설정 파일 또는 .env에만 보관합니다.
+.env
+src/main/resources/application-local.yml
+src/main/resources/application-secret.yml
+*.log
+
+# Operating system files
+.DS_Store
