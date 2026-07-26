@@ -95,7 +95,6 @@ GGI/
 │   │   ├── templates/           # Thymeleaf 결과 화면
 │   │   └── static/              # CSS, JavaScript, 이미지
 │   └── build.gradle
-├── System Architecture Diagram.png
 └── README.md
 ```
 
