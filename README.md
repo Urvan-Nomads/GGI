@@ -1,92 +1,154 @@
-# Urban Nomad Server
+# GGI (관광이)
 
-## 프로젝트 개요
+> **대화로 정한 출발지와 관광지를 지도 위의 여행 경로로 보여주는 2025 관광 프롬프톤 프로젝트**
 
-Urban Nomad Server는 한국관광공사와 원티드랩이 주관한 프롬프톤 참여 프로젝트입니다. 원티드랩의 LaaS(LLM as a Service)를 활용하여 개발되었으며, 사용자와의 자연어 채팅을 통해 맞춤형 여행 경로를 추천하고 시각화된 결과물을 제공하는 것을 목표로 합니다.
+GGI(Go Go Itinerary, 관광이)는 원티드 LaaS의 API Connector와 한국관광공사 TourAPI를 연결해 여행 경로를 구성하고 시각화하는 서비스입니다. LaaS가 출발지와 선택한 관광지 정보를 서버로 전달하면, 서버는 관광지 상세 정보를 조회하고 방문 순서를 계산해 Thymeleaf 결과 페이지를 제공합니다.
 
-사용자가 채팅을 통해 원하는 여행지와 관심사를 입력하면, LaaS에 연결된 한국관광공사 Tour API를 통해 관련 정보를 조회합니다. 조회된 여행지 정보(사진, 주소, 설명 등)를 사용자에게 보여주고, 사용자가 확정하면 최적의 경로를 계산하여 Thymeleaf로 서버 사이드 렌더링된 웹 페이지 링크를 제공합니다. 사용자는 이 링크를 통해 지도 위에 표시된 경로와 여행지 정보를 카드 형태로 한눈에 확인할 수 있습니다.
+[![GGI 데모 영상](https://img.youtube.com/vi/6_-wBfjQKFU/0.jpg)](https://youtu.be/6_-wBfjQKFU?si=7j50YibX1GNmvwDa)
 
-## 데모 영상
+## ✨ 주요 기능
 
-[![Urban Nomad Demo Video](https://img.youtube.com/vi/6_-wBfjQKFU/0.jpg)](https://youtu.be/6_-wBfjQKFU?si=7j50YibX1GNmvwDa)
+| 기능 | 설명 |
+| --- | --- |
+| LaaS 기반 연동 | Wanted LaaS의 API Connector가 출발지·관광지·완료 API를 순서대로 호출합니다. |
+| 관광지 상세 조회 | 한국관광공사 TourAPI의 콘텐츠 ID로 관광지명, 주소, 좌표, 설명, 이미지를 가져옵니다. |
+| 출발지 좌표 변환 | 네이버 Geocoding API로 입력 주소를 위도·경도로 변환합니다. |
+| 방문 순서 계산 | 출발지에서 가까운 지점을 반복 선택하는 Haversine 기반 최근접 이웃 탐욕 방식으로 순서를 정합니다. |
+| 지도·카드 시각화 | Thymeleaf 결과 화면에서 네이버 지도 마커·폴리라인과 관광지 카드를 함께 표시합니다. |
 
-(썸네일을 클릭하면 데모 영상을 시청할 수 있습니다.)
+## 🧭 설계 방향
 
-## 시스템 아키텍처
+- **LaaS와 서버의 역할 분리:** 자연어 대화와 API 호출 순서 제어는 LaaS API Connector가 맡고, 서버는 출발지·관광지 상태와 결과 화면을 처리합니다.
+- **빠른 결과 시각화:** 별도 데이터베이스 없이 요청 중 수집한 관광지 좌표를 메모리에 유지하고, Thymeleaf와 네이버 지도로 결과를 즉시 렌더링합니다.
 
-![System Architecture Diagram](./System%20Architecture%20Diagram.png)
+## 🛠 기술 스택
 
-## 주요 기능
+| Category | 기술 |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.5.0, Spring Web, Spring Security |
+| Frontend | Thymeleaf, HTML, CSS, JavaScript |
+| Data & Storage | 별도 DB·영속 저장소 없음, 서버 메모리 |
+| External Services | 한국관광공사 TourAPI, 네이버 Maps Geocoding·Web Dynamic Map, Wanted LaaS API Connector / Function Calling |
+| Testing & Build | JUnit 5, Spring Boot Test, Gradle Wrapper |
 
--   **자연어 기반 여행지 추천:** 사용자와의 채팅을 통해 원하는 여행 스타일, 관심사, 지역 등을 파악하고 맞춤형 여행지를 추천합니다. (LaaS)
--   **실시간 여행 정보 제공:** 한국관광공사 Tour API와 연동하여 여행지의 상세 정보(사진, 주소, 설명 등)를 실시간으로 제공합니다.
--   **간편한 경로 설정:** 채팅으로 간편하게 출발지와 경유지를 설정하고 최종 경로를 확정할 수 있습니다.
--   **최적 경로 계산:** 설정된 출발지와 경유지를 바탕으로, Greedy 알고리즘과 Haversine 거리 계산 공식을 사용하여 최적의 여행 경로를 계산합니다.
--   **시각화된 결과 제공:** 계산된 경로는 Naver Maps API를 통해 지도 위에 시각적으로 표시되며, 각 여행지 정보는 카드 형태로 제공되어 사용자 편의성을 높였습니다.
+## 🏗️ 시스템 아키텍처
 
-## 기술 스택
+```mermaid
+flowchart TD
+    subgraph ClientLayer["Client Layer"]
+        User["User"]
+        ChatUI["Chat UI<br/>(LaaS Sandbox)"]
+        Browser["Browser UI"]
+    end
 
-### Backend
+    subgraph LLMPlatform["LLM Platform"]
+        Playground["Playground"]
+        APIConnector["API Connector"]
+        FunctionCalling["Function Calling"]
+    end
 
--   Java 17
--   Spring Boot 3.5.0
--   Spring Web
--   Thymeleaf (SSR)
+    subgraph Backend["GGI Server · Spring Boot"]
+        RouteController["RouteController"]
+        RouteService["RouteService"]
+        ThymeleafSSR["Thymeleaf SSR<br/>(result.html)"]
+    end
 
-### Frontend
+    subgraph ExternalAPIs["External APIs"]
+        KoreanTourAPI["Korean Tourism API"]
+        NaverMapsREST["Naver Maps REST API"]
+    end
 
--   HTML, CSS, JavaScript
--   Naver Maps API
+    User -->|"interacts"| ChatUI
+    ChatUI -->|"user input"| Playground
+    Playground --> APIConnector
+    APIConnector --> FunctionCalling
+    FunctionCalling -->|"calls GET /departure, /waypoint, /done"| RouteController
+    RouteController -->|"delegates"| RouteService
+    RouteService -->|"REST call"| KoreanTourAPI & NaverMapsREST
+    RouteController -->|"renders SSR"| ThymeleafSSR
+    ThymeleafSSR -->|"response"| Browser
+    Browser -->|"requests tiles"| NaverMapsREST
 
-### LaaS (LLM as a Service)
+    classDef client fill:#A9DFBF,stroke:#2E7D32,stroke-width:2px
+    classDef llm fill:#F5B7B1,stroke:#922B21,stroke-width:2px
+    classDef backend fill:#D6EAF8,stroke:#1B4F72,stroke-width:2px
+    classDef external fill:#FAD7A0,stroke:#B9770E,stroke-width:2px
 
--   **Wanted LaaS:** 원티드랩에서 제공하는 LLM 기반 서비스 개발 및 운영 솔루션입니다. 본 프로젝트에서는 LaaS의 주요 기능들을 활용하여 개발 생산성을 높이고, 자연어 처리 및 API 연동을 효율적으로 구현했습니다.
+    class User,ChatUI,Browser client
+    class Playground,APIConnector,FunctionCalling llm
+    class RouteController,RouteService,ThymeleafSSR backend
+    class KoreanTourAPI,NaverMapsREST external
+```
 
--   **API Connector 상세 설명:**
-    -   LaaS의 핵심 기능 중 하나인 API Connector는 LLM이 사용자의 질문에 답변하기 위해 필요한 외부 API를 스스로 찾아서 호출하도록 만드는 강력한 도구입니다.
-    -   **자연어 기반 API 탐색 및 호출:** 개발자는 API Connector를 생성할 때, 해당 API가 어떤 역할을 하는지 자연어로 상세하게 설명(Description)을 작성합니다. 사용자가 질문을 하면, LLM은 질문의 의도를 파악하고 가장 적합한 역할을 가진 API Connector를 스스로 찾아냅니다.
-    -   **동적 파라미터 매핑:** API의 엔드포인트 주소(e.g., `/waypoint?contentId={contentId}`)에 `{변수}` 형태로 파라미터를 설정할 수 있습니다. LLM은 사용자의 질문 내용에서 이 변수에 해당하는 특정 단어나 문장(e.g., "경포대")을 추출하여 동적으로 매핑하고 API를 호출합니다. 이를 통해 정적인 응답이 아닌, 사용자의 요구에 맞는 동적인 정보 조회가 가능해집니다.
-    -   **Function Calling:** 위 과정을 통해 최종적으로 결정된 API는 LaaS의 Function Calling 기능을 통해 실제 백엔드 서버의 해당 엔드포인트로 호출됩니다.
+> 현재 폴리라인과 방문 순서는 도로·교통 정보를 반영한 길찾기 결과가 아니라, 관광지 좌표를 이은 직선 및 최근접 이웃 정렬입니다.
 
--   **Sandbox:** LaaS가 제공하는 격리된 실행 환경을 통해 안전하게 코드를 실행하고 사용자에게 결과(웹 페이지 링크 등)를 전달합니다.
+## 📁 프로젝트 구조
 
-## 실행 방법
+```text
+GGI/
+├── ggi-server/
+│   ├── src/main/java/urbanNomadServer/
+│   │   ├── controller/          # LaaS 호출 엔드포인트
+│   │   ├── service/             # TourAPI·Geocoding·경로 계산
+│   │   └── dto/                 # 외부 API 응답 DTO
+│   ├── src/main/resources/
+│   │   ├── templates/           # Thymeleaf 결과 화면
+│   │   └── static/              # CSS, JavaScript, 이미지
+│   └── build.gradle
+├── System Architecture Diagram.png
+└── README.md
+```
 
-1.  **프로젝트 클론**
+## 🚀 시작하기
 
-    ```bash
-    git clone https://github.com/your-username/urban-nomad-server.git
-    ```
+### 요구 사항
 
-2.  **프로젝트 디렉토리로 이동**
+- JDK 17
+- 한국관광공사 TourAPI 서비스 키
+- 네이버 Maps Geocoding 및 Web Dynamic Map 사용 설정
+- LaaS에서 API Connector를 구성할 수 있는 Wanted LaaS 접근 권한(대화형 연동을 사용할 경우)
 
-    ```bash
-    cd urban-nomad-server
-    ```
+### 1. 저장소 내려받기
 
-3.  **API 키 설정**
+```bash
+git clone https://github.com/Urvan-Nomads/GGI.git
+cd GGI/ggi-server
+```
 
-    -   `src/main/resources/application.yml` 파일을 열고 아래 항목에 자신의 API 키를 입력합니다.
-        -   `tourapi.service-key`: 한국관광공사 Tour API 서비스 키
-        -   `naver.map.client_id`: Naver Maps API 클라이언트 ID
-        -   `naver.map.client_secret`: Naver Maps API 클라이언트 시크릿
+### 2. 설정하기
 
-4.  **애플리케이션 실행**
+`src/main/resources/application.yml`에 TourAPI와 네이버 Geocoding용으로 개인 발급 자격 증명을 설정합니다. 값은 저장소나 문서에 커밋하지 마세요.
 
-    ```bash
-    ./gradlew bootRun
-    ```
+| 설정 키 | 용도 |
+| --- | --- |
+| `tourapi.service-key` | 한국관광공사 TourAPI 서비스 키 |
+| `naver.map.client_id` | 네이버 Maps API 클라이언트 ID |
+| `naver.map.client_secret` | 네이버 Maps API 클라이언트 시크릿 |
 
-5.  **LaaS 연동 및 테스트**
+Web Dynamic Map JavaScript 클라이언트 ID는 현재 `templates/result.html`의 지도 SDK 스크립트에서 별도로 참조합니다. 배포 환경에서는 이 값도 안전한 설정 방식으로 분리하세요.
 
-    -   원티드랩 LaaS의 Playground 또는 채팅 인터페이스를 통해 아래와 같이 자연어 명령을 실행하여 테스트합니다.
-    -   예시:
-        -   "서울에서 출발해서 강릉으로 여행갈 건데, 경포대랑 주문진 수산시장을 꼭 들르고 싶어."
-        -   LaaS는 이 명령을 해석하여 `/departure`, `/waypoint` 엔드포인트를 순차적으로 호출하고, 최종적으로 `/done` 엔드포인트를 호출하여 결과 페이지 링크를 반환합니다.
+대화형 연동을 사용한다면 LaaS 콘솔에서 아래 API Connector를 순서대로 구성합니다. LaaS 시스템 프롬프트·API Connector·RAG 설정은 이 저장소 밖에서 관리됩니다.
 
-## API 엔드포인트 (LaaS 호출용)
+| 순서 | 메서드·경로 | 파라미터 | 설명 |
+| --- | --- | --- | --- |
+| 1 | `GET /departure` | `address` | 출발지를 주소로 설정합니다. |
+| 2 | `GET /waypoint` | `contentId` | TourAPI 콘텐츠 ID에 해당하는 관광지를 추가합니다. |
+| 3 | `GET /done` | 없음 | 경로를 계산하고 결과 페이지를 반환합니다. |
 
--   `GET /departure?address={address}`: 출발지를 설정합니다.
--   `GET /waypoint?contentId={contentId}`: 경유지를 추가합니다.
--   `GET /done`: 최적 경로 계산을 완료하고 결과 페이지를 생성합니다.
+관광지는 출발지를 포함해 최대 11개까지 저장되며, 출발지 외 관광지는 최대 10개입니다.
 
+### 3. 실행하기
+
+```bash
+bash ./gradlew bootRun
+```
+
+애플리케이션은 설정된 포트에서 시작합니다. 기본 설정은 `8080`입니다.
+
+### 4. 검증하기
+
+```bash
+bash ./gradlew test
+```
+
+프로젝트는 Java 17 toolchain을 사용합니다. 시스템 기본 Java가 17보다 높은 경우에는 JDK 17을 선택한 뒤 Gradle 명령을 실행하세요.
