@@ -116,13 +116,21 @@ cd GGI/ggi-server
 
 ### 2. 설정하기
 
-`src/main/resources/application.yml`에 TourAPI와 네이버 Geocoding용으로 개인 발급 자격 증명을 설정합니다. 값은 저장소나 문서에 커밋하지 마세요.
+애플리케이션은 `application.yml`에서 환경 변수를 읽습니다. 설정 구조는 [`application.yml.example`](ggi-server/src/main/resources/application.yml.example)에서 확인할 수 있으며, 실제 자격 증명은 YAML 파일에 기록하거나 커밋하지 마세요.
 
-| 설정 키 | 용도 |
+| 환경 변수 | 설정 키 | 용도 |
 | --- | --- |
-| `tourapi.service-key` | 한국관광공사 TourAPI 서비스 키 |
-| `naver.map.client_id` | 네이버 Maps API 클라이언트 ID |
-| `naver.map.client_secret` | 네이버 Maps API 클라이언트 시크릿 |
+| `TOURAPI_SERVICE_KEY` | `tourapi.service-key` | 한국관광공사 TourAPI 서비스 키 |
+| `NAVER_MAP_CLIENT_ID` | `naver.map.client-id` | 네이버 Maps API 클라이언트 ID |
+| `NAVER_MAP_CLIENT_SECRET` | `naver.map.client-secret` | 네이버 Maps API 클라이언트 시크릿 |
+
+실행 전 셸 환경에 값을 설정합니다.
+
+```bash
+export TOURAPI_SERVICE_KEY="발급받은_TourAPI_서비스_키"
+export NAVER_MAP_CLIENT_ID="네이버_Maps_클라이언트_ID"
+export NAVER_MAP_CLIENT_SECRET="네이버_Maps_클라이언트_시크릿"
+```
 
 Web Dynamic Map JavaScript 클라이언트 ID는 현재 `templates/result.html`의 지도 SDK 스크립트에서 별도로 참조합니다. 배포 환경에서는 이 값도 안전한 설정 방식으로 분리하세요.
 
