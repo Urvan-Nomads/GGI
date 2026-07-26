@@ -69,10 +69,15 @@ flowchart TD
     ThymeleafSSR -->|"response"| Browser
     Browser -->|"requests tiles"| NaverMapsREST
 
-    classDef client fill:#A9DFBF,stroke:#2E7D32,stroke-width:2px
-    classDef llm fill:#F5B7B1,stroke:#922B21,stroke-width:2px
-    classDef backend fill:#D6EAF8,stroke:#1B4F72,stroke-width:2px
-    classDef external fill:#FAD7A0,stroke:#B9770E,stroke-width:2px
+    classDef client fill:#A9DFBF,stroke:#2E7D32,stroke-width:2px,color:#111111
+    classDef llm fill:#F5B7B1,stroke:#922B21,stroke-width:2px,color:#111111
+    classDef backend fill:#D6EAF8,stroke:#1B4F72,stroke-width:2px,color:#111111
+    classDef external fill:#FAD7A0,stroke:#B9770E,stroke-width:2px,color:#111111
+
+    style ClientLayer color:#111111
+    style LLMPlatform color:#111111
+    style Backend color:#111111
+    style ExternalAPIs color:#111111
 
     class User,ChatUI,Browser client
     class Playground,APIConnector,FunctionCalling llm
