@@ -4,6 +4,10 @@
 
 GGI(Go Go Itinerary, 관광이)는 원티드 LaaS의 API Connector와 한국관광공사 TourAPI를 연결해 여행 경로를 구성하고 시각화하는 서비스입니다. LaaS가 출발지와 선택한 관광지 정보를 서버로 전달하면, 서버는 관광지 상세 정보를 조회하고 방문 순서를 계산해 Thymeleaf 결과 페이지를 제공합니다.
 
+> **[GGI 프로젝트 소개 페이지 바로가기](https://urvan-nomads.github.io/ggi/)**
+>
+> 관광이가 해결하려 한 문제와 해결 방식, 실제 작동 흐름, 2분 YouTube 데모를 한눈에 확인할 수 있습니다.
+
 [![GGI 데모 영상](https://img.youtube.com/vi/6_-wBfjQKFU/0.jpg)](https://youtu.be/6_-wBfjQKFU?si=7j50YibX1GNmvwDa)
 
 ## ✨ 주요 기능
